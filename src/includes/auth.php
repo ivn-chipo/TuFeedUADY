@@ -2,6 +2,7 @@
 // Registro, inicio y cierre de sesión de usuarios.
 //   POST auth.php?accion=registro  nickname, correo, password, campus
 //   POST auth.php?accion=login     usuario (nickname o correo), password
+//   POST auth.php?accion=actualizar_perfil  nickname
 //   POST auth.php?accion=logout
 //   GET  auth.php?accion=sesion
 
@@ -22,6 +23,10 @@ switch ($accion) {
         requerirMetodo('POST');
         iniciarSesionUsuario(leerEntrada());
         break;
+    case 'actualizar_perfil':
+        requerirMetodo('POST');
+        actualizarPerfil(leerEntrada());
+        break;
     case 'logout':
         requerirMetodo('POST');
         cerrarSesion();
@@ -32,6 +37,36 @@ switch ($accion) {
         break;
     default:
         responderError('Acción no válida. Usa registro, login, logout o sesion', 404);
+}
+
+function actualizarPerfil(array $datos): never
+{
+    $usuarioId = requerirSesion();
+    $nickname = campoTexto($datos, 'nickname');
+    if (!preg_match('/^[A-Za-z0-9_.-]{3,30}$/', $nickname)) {
+        responderJson([
+            'ok' => false,
+            'error' => 'El nombre de usuario no es válido',
+            'campos' => ['nickname' => 'Usa de 3 a 30 letras, números, punto, guion o guion bajo'],
+        ], 422);
+    }
+
+    $pdo = obtenerConexion();
+    try {
+        $stmt = $pdo->prepare('UPDATE usuarios SET nickname = :nickname WHERE id = :id');
+        $stmt->execute([':nickname' => $nickname, ':id' => $usuarioId]);
+    } catch (PDOException $e) {
+        if (($e->errorInfo[1] ?? null) === 1062) {
+            responderJson([
+                'ok' => false,
+                'error' => 'Ese nombre de usuario ya está en uso',
+                'campos' => ['nickname' => 'Elige otro nombre de usuario'],
+            ], 409);
+        }
+        throw $e;
+    }
+
+    responderOk(buscarUsuario($usuarioId), 'Perfil actualizado');
 }
 
 function registrar(array $datos): never

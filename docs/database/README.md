@@ -72,6 +72,7 @@ Todas las respuestas son JSON con la forma `{"ok": true, "mensaje": "...", "dato
 |---------|---------------------|-------------|
 | `auth.php?accion=registro` | `POST` nickname, correo, password, campus | Crea la cuenta e inicia sesión. |
 | `auth.php?accion=login` | `POST` usuario (nickname o correo), password | Inicia sesión. |
+| `auth.php?accion=actualizar_perfil` | `POST` nickname | Actualiza el nombre de usuario de la sesión activa. |
 | `auth.php?accion=logout` | `POST` | Cierra la sesión. |
 | `auth.php?accion=sesion` | `GET` | Devuelve el usuario con sesión activa. |
 | `crud_preferencias.php` | `GET` `?q=palabra` opcional, `?id=` opcional | Consulta y busca los feeds del usuario. |

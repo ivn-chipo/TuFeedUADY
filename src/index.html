@@ -29,6 +29,7 @@
             <div class="acciones-cuenta">
                 <a href="feeds.html">Preferencias de feeds</a>
                 <span id="usuario-sesion" aria-live="polite"></span>
+                <button type="button" id="abrir-perfil" aria-haspopup="dialog" aria-controls="panel-perfil">Mi perfil</button>
                 <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false">Modo oscuro</button>
                 <button type="button" id="cerrar-sesion">Cerrar sesión</button>
             </div>
@@ -36,67 +37,28 @@
         </nav>
 
         <main>
-            <article id="noticiaReciente" aria-labelledby="noticia-1-titulo">
-                <span></span>
-                <h2 id="noticia-1-titulo"></h2>
-                <p></p>
-                <p><time></time> · <a href="#" aria-label=""></a></p>
-            </article>
+            <section id="noticia-destacada" aria-label="Noticia destacada">
+                <article id="noticia-destacada-contenido" class="noticia-destacada">
+                    <p class="etiqueta-noticia">Noticia destacada</p>
+                    <h2>Las noticias recientes aparecerán aquí</h2>
+                    <p>Estamos preparando los artículos de tus feeds.</p>
+                </article>
+            </section>
 
-            <section id="carrusel-box" aria-label="Noticias destacadas">
+            <section id="carrusel-recientes" aria-label="Noticias recientes">
                 <div class="franja" aria-hidden="true"></div>
                 <div id="carrusel-vp">
-                    <div id="carrusel-track">
-                        <a class="tarjeta" href="#">
-                            <span></span>
-                            <strong></strong>
-                            <time></time>
-                        </a>
-                        <a class="tarjeta" href="#">
-                            <span></span>
-                            <strong></strong>
-                            <time></time>
-                        </a>
-                        <a class="tarjeta" href="#">
-                            <span></span>
-                            <strong></strong>
-                            <time></time>
-                        </a>
-                        <a class="tarjeta" href="#">
-                            <span></span>
-                            <strong></strong>
-                            <time></time>
-                        </a>
-                        <a class="tarjeta" href="#">
-                            <span></span>
-                            <strong></strong>
-                            <time></time>
-                        </a>
-                    </div>
+                    <div id="carrusel-track"></div>
                 </div>
                 <div class="franja" aria-hidden="true"></div>
             </section>
 
-            <article id="noticiaReciente" aria-labelledby="noticia-2-titulo">
-                <span></span>
-                <h2 id="noticia-2-titulo"></h2>
-                <p></p>
-                <p><time></time> · <a href="#" aria-label=""></a></p>
-            </article>
-
-            <article id="noticiaReciente" aria-labelledby="noticia-3-titulo">
-                <span></span>
-                <h2 id="noticia-3-titulo"></h2>
-                <p></p>
-                <p><time></time> · <a href="#" aria-label=""></a></p>
-            </article>
-
-            <article id="noticiaReciente" aria-labelledby="noticia-4-titulo">
-                <span></span>
-                <h2 id="noticia-4-titulo"></h2>
-                <p></p>
-                <p><time></time> · <a href="#" aria-label=""></a></p>
-            </article>
+            <section id="feed-general" aria-labelledby="titulo-feed-general">
+                <h2 id="titulo-feed-general">Todas las noticias</h2>
+                <div id="lista-noticias" class="lista-noticias" aria-live="polite">
+                    <p class="estado-noticias">Las noticias de tus feeds aparecerán aquí.</p>
+                </div>
+            </section>
         </main>
         
         <footer>
@@ -137,9 +99,65 @@
 
 
         </footer>
+        <dialog id="panel-perfil" aria-labelledby="titulo-perfil">
+            <section class="panel-perfil-contenido">
+                <header class="encabezado-perfil">
+                    <div>
+                        <p class="etiqueta-noticia">Tu cuenta</p>
+                        <h2 id="titulo-perfil">Mi perfil</h2>
+                    </div>
+                    <button type="button" id="cerrar-panel-perfil" class="boton-cerrar-panel" aria-label="Cerrar perfil">×</button>
+                </header>
+
+                <div class="resumen-perfil">
+                    <div class="marco-foto-perfil">
+                        <img id="foto-perfil" alt="Foto de perfil" hidden>
+                        <span id="inicial-perfil" aria-hidden="true">U</span>
+                    </div>
+                    <div>
+                        <p id="perfil-nombre-visible" class="nombre-perfil">Cargando perfil...</p>
+                        <p id="perfil-correo" class="dato-perfil"></p>
+                        <p id="perfil-campus" class="dato-perfil"></p>
+                    </div>
+                </div>
+
+                <form id="form-nickname" class="form-perfil">
+                    <label for="perfil-nickname">Nombre de usuario</label>
+                    <div class="fila-perfil">
+                        <input type="text" id="perfil-nickname" name="nickname" minlength="3" maxlength="30" autocomplete="nickname" required>
+                        <button type="submit">Guardar nombre</button>
+                    </div>
+                </form>
+
+                <form id="form-intereses" class="form-perfil">
+                    <fieldset>
+                        <legend>Mis intereses</legend>
+                        <p class="ayuda-perfil">Selecciona los temas que quieres seguir en tus noticias.</p>
+                        <div id="opciones-perfil-intereses" class="opciones-perfil-intereses"></div>
+                    </fieldset>
+                    <button type="submit">Guardar intereses</button>
+                </form>
+
+                <section class="acciones-perfil" aria-labelledby="titulo-archivos-perfil">
+                    <h3 id="titulo-archivos-perfil">Foto y respaldo</h3>
+                    <label for="archivo-avatar">Subir foto (JPG, PNG o WebP; máximo 2 MB)</label>
+                    <input type="file" id="archivo-avatar" accept="image/jpeg,image/png,image/webp">
+                    <div class="fila-perfil acciones-archivos">
+                        <button type="button" id="descargar-avatar">Descargar foto</button>
+                        <button type="button" id="exportar-feeds">Descargar respaldo de feeds</button>
+                    </div>
+                </section>
+
+                <p id="estado-perfil" class="estado-perfil" role="status" aria-live="polite"></p>
+                <footer class="pie-perfil">
+                    <button type="button" id="cerrar-sesion-perfil" class="boton-secundario">Cerrar sesión</button>
+                </footer>
+            </section>
+        </dialog>
         <script src="js/sesion.js"></script>
         <script src="js/carousel.js"></script>
         <script type="module" src="js/rss_reader.js"></script>
+        <script type="module" src="js/profile.js"></script>
         <script src="js/tema.js"></script>
     </body>
 </html>

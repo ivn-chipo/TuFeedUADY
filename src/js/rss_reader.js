@@ -1,7 +1,6 @@
 // src/js/rss_reader.js
 import {
     aplicarTema,
-    limpiarEstadoCliente,
     obtenerPreferenciasLocales,
     registrarVisitaYEstado
 } from "./storage.js";
@@ -97,57 +96,60 @@ async function consultarArticulosFeed(feed) {
 }
 
 function renderizarArticulosPrincipales(articulos) {
-    const main = document.querySelector("main");
-    const carruselBox = document.getElementById("carrusel-box");
-    if (!main || !carruselBox) return;
-
-    main.querySelectorAll("article.noticia-dinamica").forEach((el) => el.remove());
+    const destacada = document.getElementById("noticia-destacada-contenido");
+    const listaNoticias = document.getElementById("lista-noticias");
+    if (!destacada || !listaNoticias) return;
 
     if (articulos.length === 0) {
-        const vacio = document.createElement("article");
-        vacio.className = "noticia-dinamica";
-        vacio.innerHTML = `
-            <span>Aviso</span>
-            <h2>No se encontraron noticias con ese filtro</h2>
-            <p>Intenta con otra palabra clave o selecciona otro feed guardado.</p>
-        `;
-        carruselBox.after(vacio);
+        destacada.replaceChildren();
+        const titulo = document.createElement("h2");
+        titulo.textContent = "No hay noticias para mostrar";
+        const descripcion = document.createElement("p");
+        descripcion.textContent = "Intenta con otra palabra clave o selecciona otro feed.";
+        destacada.append(titulo, descripcion);
+
+        const vacio = document.createElement("p");
+        vacio.className = "estado-noticias";
+        vacio.textContent = "No se encontraron noticias con esos filtros.";
+        listaNoticias.replaceChildren(vacio);
         return;
     }
 
-    const fragmento = document.createDocumentFragment();
-    articulos.slice(0, 8).forEach((art, idx) => {
+    const crearArticulo = (art, idx, destacado = false) => {
         const article = document.createElement("article");
-        article.className = "noticia-dinamica";
-        article.setAttribute("aria-labelledby", `noticia-dyn-${idx}`);
+        article.className = destacado ? "noticia-destacada" : "noticia-dinamica";
 
-        const span = document.createElement("span");
-        span.textContent = art.categoria;
+        const categoria = document.createElement("p");
+        categoria.className = "etiqueta-noticia";
+        categoria.textContent = art.categoria;
 
-        const h2 = document.createElement("h2");
-        h2.id = `noticia-dyn-${idx}`;
-        h2.textContent = art.titulo;
+        const titulo = document.createElement("h2");
+        titulo.id = destacado ? "titulo-noticia-destacada" : `titulo-noticia-${idx}`;
+        titulo.textContent = art.titulo;
 
-        const pDesc = document.createElement("p");
-        pDesc.textContent = art.descripcion;
+        const descripcion = document.createElement("p");
+        descripcion.textContent = art.descripcion;
 
-        const pMeta = document.createElement("p");
-        const time = document.createElement("time");
-        time.textContent = art.fecha;
+        const meta = document.createElement("p");
+        meta.className = "meta-noticia";
+        const fecha = document.createElement("time");
+        fecha.textContent = art.fecha;
+        const separador = document.createTextNode(" · ");
+        const enlace = document.createElement("a");
+        enlace.href = art.enlace;
+        enlace.target = "_blank";
+        enlace.rel = "noopener noreferrer";
+        enlace.textContent = "Leer noticia completa";
+        meta.append(fecha, separador, enlace);
+        article.setAttribute("aria-labelledby", titulo.id);
+        article.append(categoria, titulo, descripcion, meta);
+        return article;
+    };
 
-        const sep = document.createTextNode(" · ");
-        const link = document.createElement("a");
-        link.href = art.enlace;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "Leer noticia completa";
-
-        pMeta.append(time, sep, link);
-        article.append(span, h2, pDesc, pMeta);
-        fragmento.appendChild(article);
-    });
-
-    carruselBox.after(fragmento);
+    destacada.replaceChildren(crearArticulo(articulos[0], 0, true));
+    listaNoticias.replaceChildren(
+        ...articulos.map((art, idx) => crearArticulo(art, idx))
+    );
 }
 
 function actualizarCarruselConArticulos(articulos) {
@@ -173,9 +175,7 @@ function actualizarCarruselConArticulos(articulos) {
         return a;
     });
 
-    if (tarjetas.length > 0) {
-        window.setCarruselCards(tarjetas);
-    }
+    window.setCarruselCards(tarjetas);
 }
 
 function aplicarFiltrosEnTiempoReal() {
@@ -206,32 +206,6 @@ function configurarControlesNavegacion() {
     formBusqueda?.addEventListener("submit", (e) => {
         e.preventDefault();
         aplicarFiltrosEnTiempoReal();
-    });
-
-    const selectPerfil = document.getElementById("lista-usuario");
-    const formPerfil = selectPerfil?.closest("form");
-
-    formPerfil?.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const accion = selectPerfil?.value || "";
-
-        if (accion === "preferencias" || accion === "anadir" || accion === "quitar" || accion === "nombre") {
-            window.location.href = "registro.html";
-        } else if (accion === "apariencia") {
-            const actual = obtenerPreferenciasLocales().tema;
-            aplicarTema(actual === "oscuro" ? "claro" : "oscuro");
-        } else if (accion === "salir" || accion === "logout") {
-            try {
-                await fetch("includes/auth.php?accion=logout", {
-                    method: "POST",
-                    credentials: "same-origin"
-                });
-            } catch {
-                // Continuar con limpieza local
-            }
-            limpiarEstadoCliente();
-            window.location.href = "registro.html";
-        }
     });
 
     document.querySelectorAll("footer a").forEach((enlace) => {
@@ -275,8 +249,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         .filter((r) => r.status === "fulfilled")
         .flatMap((r) => r.value);
 
-    if (noticiasCargadas.length > 0) {
-        renderizarArticulosPrincipales(noticiasCargadas);
-        actualizarCarruselConArticulos(noticiasCargadas);
-    }
+    renderizarArticulosPrincipales(noticiasCargadas);
+    actualizarCarruselConArticulos(noticiasCargadas);
 });
