@@ -1,11 +1,11 @@
-// src/JS/rss_reader.js
+// src/js/rss_reader.js
 import {
     aplicarTema,
     limpiarEstadoCliente,
     obtenerPreferenciasLocales,
     registrarVisitaYEstado
 } from "./storage.js";
-import { obtenerCatalogoIntereses } from "./preferences.js";
+import { obtenerCatalogoIntereses } from "./catalogo-intereses.js";
 
 const FEEDS_POR_DEFECTO = [
     { id: "mat-tec", tema: "Matemáticas y Tecnología", url_rss: "https://feeds.bbci.co.uk/mundo/ciencia_y_tecnologia/rss.xml" },
@@ -216,7 +216,7 @@ function configurarControlesNavegacion() {
         const accion = selectPerfil?.value || "";
 
         if (accion === "preferencias" || accion === "anadir" || accion === "quitar" || accion === "nombre") {
-            window.location.href = "preferences.html";
+            window.location.href = "registro.html";
         } else if (accion === "apariencia") {
             const actual = obtenerPreferenciasLocales().tema;
             aplicarTema(actual === "oscuro" ? "claro" : "oscuro");
@@ -230,7 +230,7 @@ function configurarControlesNavegacion() {
                 // Continuar con limpieza local
             }
             limpiarEstadoCliente();
-            window.location.href = "preferences.html";
+            window.location.href = "registro.html";
         }
     });
 
@@ -260,7 +260,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const tienePreferenciasLocales = Boolean(locales.campus) || locales.intereses.length > 0 || locales.cookieSesion;
 
     if (!usuarioSesion && !tienePreferenciasLocales) {
-        window.location.href = "preferences.html";
+        window.location.href = "registro.html";
         return;
     }
 

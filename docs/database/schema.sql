@@ -202,7 +202,7 @@ DELIMITER ;
 -- ---------------------------------------------------------------------
 -- 5. DATOS INICIALES
 -- Las claves coinciden con los valores del formulario de registro
--- (src/preferences.html).
+-- (src/registro.html).
 -- ---------------------------------------------------------------------
 
 INSERT INTO campus (clave, nombre) VALUES

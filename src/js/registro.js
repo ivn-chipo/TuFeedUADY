@@ -4,40 +4,14 @@ import {
     obtenerPreferenciasLocales,
     registrarVisitaYEstado
 } from "./storage.js";
-
-const INTERESES_POR_CAMPUS = {
-    CCEI: [
-        { valor: "Matemáticas y Tecnología", etiqueta: "Matemáticas y Tecnología", rss: "https://feeds.bbci.co.uk/mundo/ciencia_y_tecnologia/rss.xml" },
-        { valor: "Ingenierías y Desarrollo", etiqueta: "Ingenierías y Desarrollo", rss: "https://www.xataka.com/feedburner.xml" },
-        { valor: "Ingeniería Química y Procesos", etiqueta: "Ingeniería Química y Procesos", rss: "https://feeds.bbci.co.uk/mundo/ciencia_y_tecnologia/rss.xml" },
-        { valor: "Investigación Científica", etiqueta: "Investigación Científica", rss: "https://www.europapress.es/rss/rss.aspx?ch=00673" }
-    ],
-    CAHAD: [
-        { valor: "Arquitectura", etiqueta: "Arquitectura", rss: "https://www.archdaily.com/rss" },
-        { valor: "Entorno y Hábitat", etiqueta: "Entorno y Hábitat", rss: "https://feeds.bbci.co.uk/mundo/ciencia_y_tecnologia/rss.xml" },
-        { valor: "Arte y Cultura", etiqueta: "Arte y Cultura", rss: "https://feeds.bbci.co.uk/mundo/cultura/rss.xml" }
-    ],
-    CCSE: [
-        { valor: "Medicina y Salud", etiqueta: "Medicina y Salud", rss: "https://www.who.int/rss-feeds/news-english.xml" },
-        { valor: "Enfermería", etiqueta: "Enfermería", rss: "https://www.who.int/rss-feeds/news-english.xml" },
-        { valor: "Odontología", etiqueta: "Odontología", rss: "https://www.europapress.es/rss/rss.aspx?ch=00673" }
-    ],
-    Otros: [
-        { valor: "Investigación Científica", etiqueta: "Investigación Científica", rss: "https://www.europapress.es/rss/rss.aspx?ch=00673" },
-        { valor: "Arte y Cultura", etiqueta: "Arte y Cultura", rss: "https://feeds.bbci.co.uk/mundo/cultura/rss.xml" },
-        { valor: "Matemáticas y Tecnología", etiqueta: "Matemáticas y Tecnología", rss: "https://feeds.bbci.co.uk/mundo/ciencia_y_tecnologia/rss.xml" }
-    ]
-};
-
-export function obtenerCatalogoIntereses() {
-    return INTERESES_POR_CAMPUS;
-}
+import { obtenerCatalogoIntereses } from "./catalogo-intereses.js";
 
 function renderizarIntereses(campus, seleccionados = []) {
     const contenedor = document.getElementById("contenedor-checkboxes");
     if (!contenedor) return;
 
-    const lista = INTERESES_POR_CAMPUS[campus] || INTERESES_POR_CAMPUS.Otros;
+    const catalogo = obtenerCatalogoIntereses();
+    const lista = catalogo[campus] || catalogo.Otros;
     contenedor.replaceChildren();
 
     lista.forEach((item) => {
@@ -61,7 +35,7 @@ function mostrarFeedback(contenedor, texto, esError = false) {
 
 async function sincronizarPreferenciasBackend(interesesSeleccionados) {
     const mapaRss = new Map();
-    Object.values(INTERESES_POR_CAMPUS).flat().forEach((item) => {
+    Object.values(obtenerCatalogoIntereses()).flat().forEach((item) => {
         if (!mapaRss.has(item.valor)) mapaRss.set(item.valor, item.rss);
     });
 

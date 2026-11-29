@@ -1,4 +1,4 @@
-// src/JS/storage.js
+// src/js/storage.js
 const CLAVES_STORAGE = {
     tema: "tufeeduady-tema",
     campus: "tufeeduady_campus",

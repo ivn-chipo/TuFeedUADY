@@ -19,17 +19,19 @@ El formulario de registro no incluye los intereses que tenía el prototipo: el e
 |---|---|
 | `index.html` | Entrada de la raíz; redirige al login. |
 | `src/login.html` | Interfaz de inicio de sesión y enlace al registro. |
-| `src/CSS/login.css` | Estilos y animación del login. |
-| `src/JS/login.js` | Envía las credenciales a la API de autenticación. |
-| `src/preferences.html` | Formulario de registro de usuarios. |
-| `src/CSS/preferences.css` | Estilos y animación del registro. |
-| `src/JS/preferences.js` | Envía los datos de registro a la API. |
+| `src/css/login.css` | Estilos y animación del login. |
+| `src/js/login.js` | Envía las credenciales a la API de autenticación. |
+| `src/registro.html` | Formulario de registro de usuarios. |
+| `src/css/registro.css` | Estilos y animación del registro. |
+| `src/js/registro.js` | Envía los datos de registro a la API. |
+| `src/js/catalogo-intereses.js` | Comparte el catálogo de intereses entre registro y noticias RSS. |
 | `src/index.html` | Página principal; muestra el estado de sesión y enlaza las preferencias. Conserva los contenedores vacíos del carrusel y de las noticias de ejemplo. |
-| `src/JS/sesion.js` | Comprueba la sesión de la página principal y gestiona el cierre de sesión. |
-| `src/JS/index.js` | Animación del carrusel de la página principal. |
+| `src/js/sesion.js` | Comprueba la sesión de la página principal y gestiona el cierre de sesión. |
+| `src/js/carousel.js` | Animación del carrusel de la página principal. |
+| `src/js/rss_reader.js` | Carga y filtra noticias RSS para la página principal. |
 | `src/feeds.html` | Interfaz para administrar feeds preferidos. |
-| `src/CSS/feeds.css` | Estilos de la administración de feeds. |
-| `src/JS/feeds.js` | Consume el CRUD de feeds y controla búsqueda, edición y eliminación. |
+| `src/css/feeds.css` | Estilos de la administración de feeds. |
+| `src/js/feeds.js` | Consume el CRUD de feeds y controla búsqueda, edición y eliminación. |
 | `src/includes/auth.php` | Endpoints de registro, login, consulta de sesión y logout. |
 | `src/includes/crud_preferencias.php` | Endpoints CRUD de feeds del usuario autenticado. |
 | `src/includes/conexion.php` | Conexión PDO a MySQL. |
