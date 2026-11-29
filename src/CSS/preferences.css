@@ -63,7 +63,6 @@ h2 {
     font-weight: 500;
     text-align: center;
     text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
-    -webkit-box-reflect: below -8px linear-gradient(transparent, rgba(255, 255, 255, 0.35));
 }
 
 .texto-intro {
@@ -148,6 +147,31 @@ input[type="password"]:focus {
     accent-color: var(--accent-hover);
 }
 
+.opciones-intereses {
+    display: grid;
+    gap: 0.55rem;
+}
+
+.opciones-intereses label {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--field-border);
+    border-radius: 12px;
+    background: var(--field-background);
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.opciones-intereses input[type="checkbox"] {
+    flex: 0 0 1rem;
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    accent-color: var(--accent-hover);
+}
+
 /* Botón cápsula */
 button,
 .enlace-login a {
@@ -173,6 +197,14 @@ button {
     width: 100%;
     min-height: 2.9rem;
     padding: 0.75rem 1.25rem;
+}
+
+.theme-toggle {
+    display: flex;
+    width: fit-content;
+    min-height: 2.5rem;
+    margin: 0 0 1.5rem auto;
+    padding: 0.55rem 1rem;
 }
 
 button:hover,
@@ -277,4 +309,47 @@ button:disabled {
     .enlace-login a {
         transition: none;
     }
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --page-white: #111827;
+    --page-silver: #1f2937;
+    --surface: #1f2937;
+    --surface-border: #475569;
+    --text-title: #f3f4f6;
+    --text-secondary: #cbd5e1;
+    --accent: #38bdf8;
+    --accent-hover: #7dd3fc;
+    --field-background: #111827;
+    --field-border: #64748b;
+    --error: #fda4af;
+}
+
+:root[data-theme="dark"] body {
+    background-image:
+        repeating-linear-gradient(
+            0deg,
+            rgba(255, 255, 255, 0.025) 0 1px,
+            transparent 1px 4px
+        ),
+        linear-gradient(
+            180deg,
+            var(--page-silver) 0%,
+            var(--page-white) 16%,
+            var(--page-white) 84%,
+            var(--page-silver) 100%
+        );
+}
+
+:root[data-theme="dark"] button,
+:root[data-theme="dark"] .enlace-login a {
+    border-color: #475569;
+    background: linear-gradient(180deg, #374151 0%, #1f2937 100%);
+    color: var(--text-title);
+}
+
+:root[data-theme="dark"] .enlace-login {
+    border-color: var(--surface-border);
+    background: #111827;
 }

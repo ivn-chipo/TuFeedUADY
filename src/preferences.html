@@ -10,6 +10,7 @@
 <body>
 
     <div class="contenedor-login">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false">Modo oscuro</button>
         <!-- 1ª Seccion: La bienvenida-->
         <h2>Crear cuenta</h2>
         <p class="texto-intro">Cuéntanos sobre ti</p>
@@ -42,6 +43,11 @@
                 <input type="password" id="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" required>
             </div>
 
+            <div class="grupo-campo">
+                <span>Selecciona tus intereses:</span>
+                <div id="contenedor-checkboxes" class="opciones-intereses"></div>
+            </div>
+
             <button type="submit" id="btnSiguiente">Crear cuenta</button>
 
         </form>
@@ -49,7 +55,8 @@
         <p class="enlace-login">¿Ya tienes cuenta? <a href="login.html">Inicia sesión</a></p>
     </div>
 
-    <script src="JS/preferences.js"></script>
+    <script type="module" src="JS/preferences.js"></script>
+    <script src="JS/tema.js"></script>
 </body>
 
 </html>

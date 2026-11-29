@@ -1,56 +1,3 @@
-<<<<<<< HEAD
-const formRegistro = document.getElementById("formRegistro");
-const mensajeRegistro = document.getElementById("mensaje-registro");
-
-formRegistro.addEventListener("submit", async (evento) => {
-    evento.preventDefault();
-
-    const boton = formRegistro.querySelector('button[type="submit"]');
-    boton.disabled = true;
-    mensajeRegistro.textContent = "";
-
-    let respuesta;
-    try {
-        respuesta = await fetch("includes/auth.php?accion=registro", {
-            method: "POST",
-            headers: {
-                "Accept": "application/json",
-                "Content-Type": "application/json"
-            },
-            credentials: "same-origin",
-            body: JSON.stringify({
-                nickname: document.getElementById("nickname").value.trim(),
-                correo: document.getElementById("correo").value.trim(),
-                password: document.getElementById("password").value,
-                campus: document.querySelector('input[name="campus"]:checked').value
-            })
-        });
-    } catch {
-        mensajeRegistro.textContent = "No se pudo conectar con el servidor. Verifica que PHP y MySQL estén activos.";
-        boton.disabled = false;
-        return;
-    }
-
-    let resultado;
-    try {
-        resultado = await respuesta.json();
-    } catch {
-        mensajeRegistro.textContent = "El servidor devolvió una respuesta que no se pudo leer.";
-        boton.disabled = false;
-        return;
-    }
-
-    if (!respuesta.ok || !resultado.ok) {
-        const erroresCampos = Object.values(resultado.campos || {}).join(". ");
-        mensajeRegistro.textContent = [resultado.error, erroresCampos].filter(Boolean).join(": ");
-        boton.disabled = false;
-        return;
-    }
-
-    window.location.href = "index.html";
-});
-=======
-// src/JS/preferences.js
 import {
     aplicarTema,
     guardarPreferenciasLocales,
@@ -91,7 +38,7 @@ function renderizarIntereses(campus, seleccionados = []) {
     if (!contenedor) return;
 
     const lista = INTERESES_POR_CAMPUS[campus] || INTERESES_POR_CAMPUS.Otros;
-    contenedor.innerHTML = "";
+    contenedor.replaceChildren();
 
     lista.forEach((item) => {
         const label = document.createElement("label");
@@ -102,58 +49,33 @@ function renderizarIntereses(campus, seleccionados = []) {
         checkbox.dataset.rss = item.rss;
         checkbox.checked = seleccionados.includes(item.valor);
 
-        label.appendChild(checkbox);
-        label.append(` ${item.etiqueta}`);
+        label.append(checkbox, ` ${item.etiqueta}`);
         contenedor.appendChild(label);
     });
 }
 
 function mostrarFeedback(contenedor, texto, esError = false) {
-    if (!contenedor) return;
     contenedor.textContent = texto;
     contenedor.style.color = esError ? "#b91c1c" : "#15803d";
 }
 
-function validarFormulario({ nickname, campus, intereses, correo }) {
-    if (!nickname) {
-        return "Escribe tu usuario o nickname.";
-    }
-    if (!campus) {
-        return "Selecciona un campus UADY.";
-    }
-    if (!Array.isArray(intereses) || intereses.length === 0) {
-        return "Selecciona al menos un interés.";
-    }
-    const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
-    if (!correo || !emailValido) {
-        return "Ingresa un correo electrónico válido.";
-    }
-    return null;
-}
-
 async function sincronizarPreferenciasBackend(interesesSeleccionados) {
-    try {
-        const respSesion = await fetch("includes/auth.php?accion=sesion", {
-            credentials: "same-origin"
-        });
-        if (!respSesion.ok) return;
+    const mapaRss = new Map();
+    Object.values(INTERESES_POR_CAMPUS).flat().forEach((item) => {
+        if (!mapaRss.has(item.valor)) mapaRss.set(item.valor, item.rss);
+    });
 
-        const mapaRss = new Map();
-        Object.values(INTERESES_POR_CAMPUS).flat().forEach((item) => {
-            if (!mapaRss.has(item.valor)) mapaRss.set(item.valor, item.rss);
+    for (const tema of interesesSeleccionados) {
+        const respuesta = await fetch("includes/crud_preferencias.php", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ tema, url_rss: mapaRss.get(tema) })
         });
-
-        for (const tema of interesesSeleccionados) {
-            const urlRss = mapaRss.get(tema) || "https://feeds.bbci.co.uk/mundo/ciencia_y_tecnologia/rss.xml";
-            await fetch("includes/crud_preferencias.php", {
-                method: "POST",
-                credentials: "same-origin",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ tema, url_rss: urlRss })
-            });
+        const resultado = await respuesta.json();
+        if (!respuesta.ok || !resultado.ok) {
+            throw new Error(resultado.error || "No se pudieron guardar tus intereses.");
         }
-    } catch {
-        // Si no hay sesión activa en PHP aún, los datos quedan guardados en el cliente
     }
 }
 
@@ -166,49 +88,78 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const nicknameInput = document.getElementById("nickname");
     const correoInput = document.getElementById("correo");
+    const passwordInput = document.getElementById("password");
+    const mensaje = document.getElementById("mensaje-registro");
+    const boton = form.querySelector('button[type="submit"]');
     const radiosCampus = Array.from(form.querySelectorAll('input[name="campus"]'));
 
-    let mensajeEl = document.getElementById("mensaje-validacion");
-    if (!mensajeEl) {
-        mensajeEl = document.createElement("p");
-        mensajeEl.id = "mensaje-validacion";
-        mensajeEl.setAttribute("role", "alert");
-        form.appendChild(mensajeEl);
-    }
-
-    if (estadoLocal.usuario?.nickname && nicknameInput && !nicknameInput.value) {
+    if (estadoLocal.usuario?.nickname && !nicknameInput.value) {
         nicknameInput.value = estadoLocal.usuario.nickname;
     }
-    if (estadoLocal.usuario?.correo && correoInput && !correoInput.value) {
+    if (estadoLocal.usuario?.correo && !correoInput.value) {
         correoInput.value = estadoLocal.usuario.correo;
     }
 
-    const campusInicial = estadoLocal.campus || radiosCampus.find((r) => r.checked)?.value || "CCEI";
+    const campusInicial = estadoLocal.campus || radiosCampus.find((radio) => radio.checked)?.value || "CCEI";
     radiosCampus.forEach((radio) => {
         radio.checked = radio.value === campusInicial;
         radio.addEventListener("change", () => {
-            if (radio.checked) {
-                renderizarIntereses(radio.value, []);
-            }
+            if (radio.checked) renderizarIntereses(radio.value);
         });
     });
-
     renderizarIntereses(campusInicial, estadoLocal.intereses);
 
     form.addEventListener("submit", async (evento) => {
         evento.preventDefault();
 
-        const nickname = nicknameInput ? nicknameInput.value.trim() : "";
-        const correo = correoInput ? correoInput.value.trim() : "";
         const campus = form.querySelector('input[name="campus"]:checked')?.value || "";
         const intereses = Array.from(
             form.querySelectorAll('input[name="intereses[]"]:checked'),
-            (chk) => chk.value
+            (checkbox) => checkbox.value
         );
+        if (intereses.length === 0) {
+            mostrarFeedback(mensaje, "Selecciona al menos un interés.", true);
+            return;
+        }
 
-        const error = validarFormulario({ nickname, campus, intereses, correo });
-        if (error) {
-            mostrarFeedback(mensajeEl, error, true);
+        boton.disabled = true;
+        mensaje.textContent = "";
+
+        let respuesta;
+        try {
+            respuesta = await fetch("includes/auth.php?accion=registro", {
+                method: "POST",
+                headers: {
+                    "Accept": "application/json",
+                    "Content-Type": "application/json"
+                },
+                credentials: "same-origin",
+                body: JSON.stringify({
+                    nickname: nicknameInput.value.trim(),
+                    correo: correoInput.value.trim(),
+                    password: passwordInput.value,
+                    campus
+                })
+            });
+        } catch {
+            mostrarFeedback(mensaje, "No se pudo conectar con el servidor. Verifica que PHP y MySQL estén activos.", true);
+            boton.disabled = false;
+            return;
+        }
+
+        let resultado;
+        try {
+            resultado = await respuesta.json();
+        } catch {
+            mostrarFeedback(mensaje, "El servidor devolvió una respuesta que no se pudo leer.", true);
+            boton.disabled = false;
+            return;
+        }
+
+        if (!respuesta.ok || !resultado.ok) {
+            const erroresCampos = Object.values(resultado.campos || {}).join(". ");
+            mostrarFeedback(mensaje, [resultado.error, erroresCampos].filter(Boolean).join(": "), true);
+            boton.disabled = false;
             return;
         }
 
@@ -216,13 +167,18 @@ document.addEventListener("DOMContentLoaded", () => {
             tema: estadoLocal.tema || "claro",
             campus,
             intereses,
-            usuario: { nickname, correo, campus }
+            usuario: { nickname: nicknameInput.value.trim(), correo: correoInput.value.trim(), campus }
         });
         registrarVisitaYEstado(true);
 
-        await sincronizarPreferenciasBackend(intereses);
-        mostrarFeedback(mensajeEl, "Preferencias guardadas. Redirigiendo a TuFeedUADY...", false);
+        try {
+            await sincronizarPreferenciasBackend(intereses);
+        } catch (error) {
+            mostrarFeedback(mensaje, `Cuenta creada, pero no se pudieron guardar los intereses en el servidor: ${error.message}`, true);
+            return;
+        }
+
+        mostrarFeedback(mensaje, "Cuenta creada. Redirigiendo a TuFeedUADY...");
         window.location.href = "index.html";
     });
 });
->>>>>>> 52e955d431db4be38c75ab08ec98f8ddb64940e6
