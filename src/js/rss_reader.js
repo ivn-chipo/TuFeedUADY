@@ -12,6 +12,7 @@ const FEEDS_POR_DEFECTO = [
     { id: "salud", tema: "Medicina y Salud", url_rss: "https://www.who.int/rss-feeds/news-english.xml" },
     { id: "arte", tema: "Arte y Cultura", url_rss: "https://feeds.bbci.co.uk/mundo/cultura/rss.xml" }
 ];
+const NOTICIAS_EN_CARRUSEL = 8;
 
 let noticiasCargadas = [];
 
@@ -95,6 +96,57 @@ async function consultarArticulosFeed(feed) {
     }));
 }
 
+function eliminarNoticiasDuplicadas(articulos) {
+    const clavesVistas = new Set();
+
+    return articulos.filter((articulo) => {
+        const claves = [];
+
+        if (articulo.enlace && articulo.enlace !== "#") {
+            try {
+                const url = new URL(articulo.enlace);
+                url.hash = "";
+                Array.from(url.searchParams.keys()).forEach((parametro) => {
+                    if (/^(utm_.+|fbclid|gclid|mc_cid|mc_eid)$/i.test(parametro)) {
+                        url.searchParams.delete(parametro);
+                    }
+                });
+                url.searchParams.sort();
+                claves.push(`url:${url.href.replace(/\/$/, "")}`);
+            } catch {
+                // Si la URL no es válida, aún se puede comparar por título.
+            }
+        }
+
+        const titulo = articulo.titulo
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, " ")
+            .trim();
+        if (titulo.length >= 12 && titulo !== "noticia universitaria") {
+            claves.push(`titulo:${titulo}`);
+        }
+
+        if (claves.some((clave) => clavesVistas.has(clave))) {
+            return false;
+        }
+        claves.forEach((clave) => clavesVistas.add(clave));
+        return true;
+    });
+}
+
+function crearBotonImpresion(art) {
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "boton-imprimir-noticia";
+    boton.textContent = "🖨️";
+    boton.setAttribute("aria-label", `Imprimir noticia: ${art.titulo}`);
+    boton.dataset.printTitle = art.titulo;
+    boton.dataset.printBody = art.descripcion;
+    return boton;
+}
+
 function renderizarArticulosPrincipales(articulos) {
     const destacada = document.getElementById("noticia-destacada-contenido");
     const listaNoticias = document.getElementById("lista-noticias");
@@ -142,20 +194,57 @@ function renderizarArticulosPrincipales(articulos) {
         enlace.textContent = "Leer noticia completa";
         meta.append(fecha, separador, enlace);
         article.setAttribute("aria-labelledby", titulo.id);
-        article.append(categoria, titulo, descripcion, meta);
+        article.append(categoria, titulo, descripcion, meta, crearBotonImpresion(art));
         return article;
     };
 
     destacada.replaceChildren(crearArticulo(articulos[0], 0, true));
+    const noticiasRestantes = articulos.slice(1 + NOTICIAS_EN_CARRUSEL);
+    if (noticiasRestantes.length === 0) {
+        const estado = document.createElement("p");
+        estado.className = "estado-noticias";
+        estado.textContent = "Las noticias restantes se muestran en la destacada o el carrusel.";
+        listaNoticias.replaceChildren(estado);
+        return;
+    }
+
     listaNoticias.replaceChildren(
-        ...articulos.map((art, idx) => crearArticulo(art, idx))
+        ...noticiasRestantes.map((art, idx) => crearArticulo(art, idx))
     );
+}
+
+function configurarImpresionNoticias() {
+    const vistaImpresion = document.getElementById("vista-impresion");
+    const tituloImpresion = document.getElementById("impresion-titulo");
+    const cuerpoImpresion = document.getElementById("impresion-cuerpo");
+    if (!vistaImpresion || !tituloImpresion || !cuerpoImpresion) return;
+
+    document.addEventListener("click", (evento) => {
+        if (!(evento.target instanceof Element)) return;
+        const boton = evento.target.closest(".boton-imprimir-noticia");
+        if (!boton) return;
+
+        tituloImpresion.textContent = boton.dataset.printTitle || "";
+        cuerpoImpresion.textContent = boton.dataset.printBody || "";
+        vistaImpresion.setAttribute("aria-hidden", "false");
+        document.body.classList.add("imprimiendo-noticia");
+        window.print();
+    });
+
+    window.addEventListener("afterprint", () => {
+        document.body.classList.remove("imprimiendo-noticia");
+        vistaImpresion.setAttribute("aria-hidden", "true");
+    });
 }
 
 function actualizarCarruselConArticulos(articulos) {
     if (typeof window.setCarruselCards !== "function") return;
 
-    const tarjetas = articulos.slice(0, 8).map((art) => {
+    const noticiasCarrusel = articulos.slice(1, 1 + NOTICIAS_EN_CARRUSEL);
+    const tarjetas = noticiasCarrusel.map((art) => {
+        const contenedor = document.createElement("article");
+        contenedor.className = "tarjeta-contenedor";
+
         const a = document.createElement("a");
         a.className = "tarjeta";
         a.href = art.enlace;
@@ -172,7 +261,8 @@ function actualizarCarruselConArticulos(articulos) {
         time.textContent = art.fecha;
 
         a.append(span, strong, time);
-        return a;
+        contenedor.append(a, crearBotonImpresion(art));
+        return contenedor;
     });
 
     window.setCarruselCards(tarjetas);
@@ -239,15 +329,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     registrarVisitaYEstado(true);
+    configurarImpresionNoticias();
     configurarControlesNavegacion();
 
     const feeds = await obtenerFeedsUsuario(locales);
     poblarSelectorFeeds(feeds);
 
     const resultados = await Promise.allSettled(feeds.map((feed) => consultarArticulosFeed(feed)));
-    noticiasCargadas = resultados
+    noticiasCargadas = eliminarNoticiasDuplicadas(resultados
         .filter((r) => r.status === "fulfilled")
-        .flatMap((r) => r.value);
+        .flatMap((r) => r.value));
 
     renderizarArticulosPrincipales(noticiasCargadas);
     actualizarCarruselConArticulos(noticiasCargadas);

@@ -328,6 +328,31 @@ button:focus-visible,
     transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
+.tarjeta-contenedor {
+    display: flex;
+    width: 320px;
+    min-height: 180px;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+}
+
+.tarjeta-contenedor .tarjeta {
+    width: 100%;
+    min-height: 0;
+    flex: 1 1 auto;
+}
+
+.boton-imprimir-noticia {
+    width: fit-content;
+    min-height: 2rem;
+    margin: 0;
+    padding: 0.3rem 0.65rem;
+    font-size: 1rem;
+    line-height: 1;
+}
+
 .tarjeta:hover {
     border-color: #7dd3fc;
     box-shadow: 0 8px 22px rgba(56, 189, 248, 0.18);
@@ -344,7 +369,7 @@ button:focus-visible,
 
 .lista-noticias {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
 }
 
@@ -598,6 +623,10 @@ footer {
         flex-direction: column;
     }
 
+    .lista-noticias {
+        grid-template-columns: 1fr;
+    }
+
     .fila-perfil > button,
     .acciones-archivos > button {
         width: 100%;
@@ -708,4 +737,56 @@ footer {
 
 :root[data-theme="dark"] .columna-footer a {
     color: #7dd3fc;
+}
+
+#vista-impresion {
+    display: none;
+}
+
+@media print {
+    @page {
+        margin: 2cm;
+    }
+
+    body.imprimiendo-noticia > :not(#vista-impresion) {
+        display: none !important;
+    }
+
+    body.imprimiendo-noticia > #vista-impresion {
+        display: block !important;
+        padding: 0;
+        border: 0;
+        color: #000;
+        background: #fff;
+        box-shadow: none;
+        font-family: Georgia, "Times New Roman", serif;
+    }
+
+    #vista-impresion h1 {
+        margin: 0 0 1rem;
+        color: #000;
+        font-size: 1.6rem;
+        font-weight: 700;
+        text-align: left;
+    }
+
+    #vista-impresion p {
+        margin: 1rem 0;
+        color: #000;
+        font-size: 1rem;
+        line-height: 1.6;
+        white-space: pre-wrap;
+    }
+
+    #vista-impresion hr {
+        border: 0;
+        border-top: 1px solid #000;
+    }
+
+    #vista-impresion footer {
+        margin-top: 1rem;
+        color: #000;
+        font-size: 0.9rem;
+        text-align: center;
+    }
 }
