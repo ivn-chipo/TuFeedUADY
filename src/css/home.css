@@ -770,12 +770,24 @@ footer {
         text-align: left;
     }
 
+    #vista-impresion #impresion-categoria {
+        margin: 0 0 0.5rem;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
     #vista-impresion p {
         margin: 1rem 0;
         color: #000;
         font-size: 1rem;
         line-height: 1.6;
         white-space: pre-wrap;
+    }
+
+    #vista-impresion #impresion-fuente a {
+        color: #000;
+        overflow-wrap: anywhere;
     }
 
     #vista-impresion hr {
