@@ -90,7 +90,8 @@ async function consultarArticulosFeed(feed) {
         id: `${feed.id || feed.tema}-${i}`,
         categoria: feed.tema,
         titulo: item.titulo || "Noticia universitaria",
-        descripcion: item.descripcion || "Consulta el feed para ver más detalles.",
+        descripcion: item.descripcion || item.contenido?.slice(0, 280) || "Consulta el feed para ver más detalles.",
+        contenido: item.contenido || item.descripcion || "",
         enlace: item.enlace || "#",
         fecha: item.fecha || "Reciente"
     }));
@@ -143,7 +144,10 @@ function crearBotonImpresion(art) {
     boton.textContent = "🖨️";
     boton.setAttribute("aria-label", `Imprimir noticia: ${art.titulo}`);
     boton.dataset.printTitle = art.titulo;
-    boton.dataset.printBody = art.descripcion;
+    boton.dataset.printCategory = art.categoria;
+    boton.dataset.printDate = art.fecha;
+    boton.dataset.printBody = art.contenido || "";
+    boton.dataset.printLink = art.enlace;
     return boton;
 }
 
@@ -215,17 +219,46 @@ function renderizarArticulosPrincipales(articulos) {
 
 function configurarImpresionNoticias() {
     const vistaImpresion = document.getElementById("vista-impresion");
+    const categoriaImpresion = document.getElementById("impresion-categoria");
     const tituloImpresion = document.getElementById("impresion-titulo");
+    const fechaImpresion = document.getElementById("impresion-fecha");
     const cuerpoImpresion = document.getElementById("impresion-cuerpo");
-    if (!vistaImpresion || !tituloImpresion || !cuerpoImpresion) return;
+    const fuenteImpresion = document.getElementById("impresion-fuente");
+    const enlaceImpresion = document.getElementById("impresion-enlace");
+    if (
+        !vistaImpresion ||
+        !categoriaImpresion ||
+        !tituloImpresion ||
+        !fechaImpresion ||
+        !cuerpoImpresion ||
+        !fuenteImpresion ||
+        !enlaceImpresion
+    ) return;
 
     document.addEventListener("click", (evento) => {
         if (!(evento.target instanceof Element)) return;
         const boton = evento.target.closest(".boton-imprimir-noticia");
         if (!boton) return;
 
+        categoriaImpresion.textContent = boton.dataset.printCategory || "";
         tituloImpresion.textContent = boton.dataset.printTitle || "";
-        cuerpoImpresion.textContent = boton.dataset.printBody || "";
+        fechaImpresion.textContent = boton.dataset.printDate || "";
+        cuerpoImpresion.textContent = boton.dataset.printBody ||
+            "Este feed no proporciona el cuerpo completo de la noticia. Consulta la fuente original para leer más.";
+
+        try {
+            const url = new URL(boton.dataset.printLink || "");
+            if (url.protocol === "http:" || url.protocol === "https:") {
+                enlaceImpresion.href = url.href;
+                enlaceImpresion.textContent = `Fuente original: ${url.href}`;
+                fuenteImpresion.hidden = false;
+            } else {
+                fuenteImpresion.hidden = true;
+            }
+        } catch {
+            fuenteImpresion.hidden = true;
+        }
+
         vistaImpresion.setAttribute("aria-hidden", "false");
         document.body.classList.add("imprimiendo-noticia");
         window.print();
