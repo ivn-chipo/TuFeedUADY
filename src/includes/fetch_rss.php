@@ -23,6 +23,47 @@ if ($host === '' || $host === 'localhost' || filter_var($host, FILTER_VALIDATE_I
     }
 }
 
+function textoPlanoRSS(string $texto): string
+{
+    for ($i = 0; $i < 2; $i++) {
+        $texto = html_entity_decode($texto, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        // RSS feeds can include copy-button scripts as code blocks, not article text.
+        $texto = preg_replace('~<(script|style|noscript|iframe|pre|code)\b[^>]*>.*?</\1\s*>~is', ' ', $texto) ?? $texto;
+        // Some feeds flatten their share-button IIFEs into plain text.
+        $texto = preg_replace('~\(\s*function\s*\([^)]*\)\s*\{.*?\}\s*\)\s*\(\s*\)\s*;?~is', ' ', $texto) ?? $texto;
+        $texto = preg_replace('~</?(?:p|div|li|h[1-6]|blockquote|tr|section|article|br)\b[^>]*>~i', "\n", $texto) ?? $texto;
+        $texto = strip_tags($texto);
+    }
+
+    $texto = preg_replace('/[ \t]+/u', ' ', $texto) ?? $texto;
+    $texto = preg_replace('/ *\R */u', "\n", $texto) ?? $texto;
+    $texto = preg_replace('/\n{3,}/', "\n\n", $texto) ?? $texto;
+
+    return trim($texto);
+}
+
+function tituloLegibleRSS(string $titulo): string
+{
+    $titulo = textoPlanoRSS($titulo);
+    // Some feeds leave a stray ">" after encoded emphasis tags in titles.
+    return preg_replace('/^>\s*/u', '', $titulo) ?? $titulo;
+}
+
+function fechaLegibleRSS(string $fecha): string
+{
+    if (trim($fecha) === '') {
+        return '';
+    }
+
+    try {
+        return (new DateTimeImmutable($fecha))
+            ->setTimezone(new DateTimeZone('America/Merida'))
+            ->format('d/m/Y H:i');
+    } catch (Throwable) {
+        return textoPlanoRSS($fecha);
+    }
+}
+
 $contexto = stream_context_create([
     'http' => [
         'method'  => 'GET',
@@ -48,9 +89,19 @@ $entradas = [];
 
 if (isset($xml->channel->item)) {
     foreach ($xml->channel->item as $item) {
+        $descripcion = isset($item->description)
+            ? textoPlanoRSS((string) $item->description)
+            : '';
+        $contenidoNamespace = $item->children('content', true);
+        $contenido = isset($contenidoNamespace->encoded)
+            ? textoPlanoRSS((string) $contenidoNamespace->encoded)
+            : '';
+        $contenido = $contenido !== '' ? $contenido : $descripcion;
+
         $entradas[] = [
-            'titulo'      => (string) ($item->title ?? 'Sin título'),
-            'descripcion' => strip_tags((string) ($item->description ?? '')),
+            'titulo'      => tituloLegibleRSS((string) ($item->title ?? 'Sin título')),
+            'descripcion' => $descripcion !== '' ? $descripcion : mb_substr($contenido, 0, 280),
+            'contenido'   => $contenido,
             'enlace'      => (string) ($item->link ?? '#'),
             'fecha'       => (string) ($item->pubDate ?? '')
         ];
@@ -61,9 +112,18 @@ if (isset($xml->channel->item)) {
         if (isset($entry->link['href'])) {
             $enlace = (string) $entry->link['href'];
         }
+        $descripcion = isset($entry->summary)
+            ? textoPlanoRSS((string) $entry->summary)
+            : '';
+        $contenido = isset($entry->content)
+            ? textoPlanoRSS((string) $entry->content->asXML())
+            : '';
+        $contenido = $contenido !== '' ? $contenido : $descripcion;
+
         $entradas[] = [
-            'titulo'      => (string) ($entry->title ?? 'Sin título'),
-            'descripcion' => strip_tags((string) ($entry->summary ?? $entry->content ?? '')),
+            'titulo'      => tituloLegibleRSS((string) ($entry->title ?? 'Sin título')),
+            'descripcion' => $descripcion !== '' ? $descripcion : mb_substr($contenido, 0, 280),
+            'contenido'   => $contenido,
             'enlace'      => $enlace,
             'fecha'       => (string) ($entry->updated ?? $entry->published ?? '')
         ];
@@ -72,11 +132,12 @@ if (isset($xml->channel->item)) {
 
 foreach (array_slice($entradas, 0, 15) as $entrada) {
     $items[] = [
-        'titulo'      => mb_substr(trim($entrada['titulo']), 0, 180),
-        'descripcion' => mb_substr(trim($entrada['descripcion']), 0, 280),
+        'titulo'      => mb_substr($entrada['titulo'], 0, 180),
+        'descripcion' => mb_substr($entrada['descripcion'], 0, 280),
+        'contenido'   => mb_substr($entrada['contenido'], 0, 12000),
         'enlace'      => filter_var($entrada['enlace'], FILTER_VALIDATE_URL) ? $entrada['enlace'] : '#',
-        'fecha'       => trim($entrada['fecha'])
+        'fecha'       => fechaLegibleRSS($entrada['fecha'])
     ];
 }
 
-responderOk(limpiar($items), count($items) . ' noticia(s) cargada(s)');
+responderOk($items, count($items) . ' noticia(s) cargada(s)');
