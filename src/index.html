@@ -4,12 +4,12 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>TuFeedUADY</title>
-        <link rel="stylesheet" href="CSS/style.css">
+        <link rel="stylesheet" href="css/home.css">
     </head>
 
     <body>
         <header>
-            <h1>TuFeedUADY</h1> <!--aquí va el logo en grande transparentado-->
+            <h1>TuFeedUADY</h1> 
         </header>
 
         <nav>
@@ -20,106 +20,54 @@
 
             <label for="feeds-guardados">Feeds guardados</label> <!--desplegable de los feeds guardados del usuario-->
             <select id="feeds-guardados" name="feed"> <!--lista desplegable de los feeds guardados del usuario-->
-                <option value="">Selecciona un feed guardado</option>
+                <option value="">Selecciona un feed</option>
                 <!-- acá van los feeds guardados del usuario con sus valores reales -->
             </select>
             <button type="submit">Buscar</button>
             </form>
             
-            <form action="/perfil" method="get">
-                <label for="lista-usuario">Perfil</label>
-                <select id="lista-usuario" name="accion">
-                    <option value="" selected disabled>Selecciona una opción</option>
-                    <option value="preferencias">Preferencias</option>
-                    <option value="nombre">Cambiar nombre</option>
-                    <option value="anadir">Añadir feed</option>
-                    <option value="quitar">Quitar feed</option>
-                    <option value="apariencia">Modo claro / oscuro</option>
-                </select>
-                <button type="submit">Ir</button>
-            </form>
+            <div class="acciones-cuenta">
+                <a href="feeds.html">Preferencias de feeds</a>
+                <span id="usuario-sesion" aria-live="polite"></span>
+                <button type="button" id="abrir-perfil" aria-haspopup="dialog" aria-controls="panel-perfil">Mi perfil</button>
+                <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false">Modo oscuro</button>
+                <button type="button" id="cerrar-sesion">Cerrar sesión</button>
+            </div>
             </div>
         </nav>
 
         <main>
-            <!--NOTICIAS PRE-FABRICADAS: contenido ficticio solo para validar la maquetación del prototipo-->
-            <article id="noticiaReciente" aria-labelledby="noticia-1-titulo">
-                <span>Ingenierías y Desarrollo</span>
-                <h2 id="noticia-1-titulo">Estudiantes de Ingeniería diseñan un dron para monitorear cenotes</h2>
-                <p>El prototipo mide la calidad del agua y envía los datos en tiempo real a una plataforma abierta para investigadores.</p>
-                <p><time datetime="2026-11-17">17 de noviembre de 2026</time> · <a href="#" aria-label="Leer noticia completa sobre el dron para monitorear cenotes">Leer noticia completa</a></p>
-            </article>
+            <section id="noticia-destacada" aria-label="Noticia destacada">
+                <article id="noticia-destacada-contenido" class="noticia-destacada">
+                    <p class="etiqueta-noticia">Noticia destacada</p>
+                    <h2>Las noticias recientes aparecerán aquí</h2>
+                    <p>Estamos preparando los artículos de tus feeds.</p>
+                </article>
+            </section>
 
-            <section id="carrusel-box" aria-label="Noticias destacadas">
-
+            <section id="carrusel-recientes" aria-label="Noticias recientes">
                 <div class="franja" aria-hidden="true"></div>
-
                 <div id="carrusel-vp">
-                    <div id="carrusel-track">
-<!-------------------------------AQUI VAN LAS TARJETAS DE NOTICIAS------------------------------------------------>
-                        <a class="tarjeta" href="#">
-                            <span>Matemáticas y Tecnología</span>
-                            <strong>Abren convocatoria para el concurso estatal de programación</strong>
-                            <time datetime="2026-11-16">16 nov 2026</time>
-                        </a>
-                        <a class="tarjeta" href="#">
-                            <span>Arquitectura</span>
-                            <strong>Exposición de maquetas sobre vivienda sustentable en el trópico</strong>
-                            <time datetime="2026-11-15">15 nov 2026</time>
-                        </a>
-                        <a class="tarjeta" href="#">
-                            <span>Medicina y Salud</span>
-                            <strong>Jornada gratuita de detección de diabetes en el campus de la salud</strong>
-                            <time datetime="2026-11-14">14 nov 2026</time>
-                        </a>
-                        <a class="tarjeta" href="#">
-                            <span>Ingeniería Química y Procesos</span>
-                            <strong>Laboratorio desarrolla bioplástico a partir de cáscara de naranja</strong>
-                            <time datetime="2026-11-13">13 nov 2026</time>
-                        </a>
-                        <a class="tarjeta" href="#">
-                            <span>Arte y Cultura</span>
-                            <strong>Festival de trova universitaria llega a su décima edición</strong>
-                            <time datetime="2026-11-12">12 nov 2026</time>
-                        </a>
-<!------------------------------------------------------------------------------------------------------------>
-                    </div><!--carrusel-track-->
-                </div><!--carrusel-vp-->
-
+                    <div id="carrusel-track"></div>
+                </div>
                 <div class="franja" aria-hidden="true"></div>
+            </section>
 
-            </section><!--carrusel-box-->
-
-            <article id="noticiaReciente" aria-labelledby="noticia-2-titulo">
-                <span>Investigación Científica</span>
-                <h2 id="noticia-2-titulo">Investigadores registran una nueva especie de abeja nativa en la península</h2>
-                <p>El hallazgo refuerza los programas de conservación de la meliponicultura en comunidades mayas.</p>
-                <p><time datetime="2026-11-11">11 de noviembre de 2026</time> · <a href="#" aria-label="Leer noticia completa sobre la nueva especie de abeja">Leer noticia completa</a></p>
-            </article>
-
-            <article id="noticiaReciente" aria-labelledby="noticia-3-titulo">
-                <span>Entorno y Hábitat</span>
-                <h2 id="noticia-3-titulo">Proyecto estudiantil reforesta 2 hectáreas con especies de selva baja</h2>
-                <p>Más de 300 voluntarios plantaron ceibas, chakás y ramones durante el fin de semana.</p>
-                <p><time datetime="2026-11-10">10 de noviembre de 2026</time> · <a href="#" aria-label="Leer noticia completa sobre la reforestación estudiantil">Leer noticia completa</a></p>
-            </article>
-
-            <article id="noticiaReciente" aria-labelledby="noticia-4-titulo">
-                <span>Odontología</span>
-                <h2 id="noticia-4-titulo">Brigada de salud bucal atenderá a escuelas primarias de la zona oriente</h2>
-                <p>Alumnos de los últimos semestres realizarán revisiones y talleres de higiene dental para niñas y niños.</p>
-                <p><time datetime="2026-11-09">9 de noviembre de 2026</time> · <a href="#" aria-label="Leer noticia completa sobre la brigada de salud bucal">Leer noticia completa</a></p>
-            </article>
-            
+            <section id="feed-general" aria-labelledby="titulo-feed-general">
+                <h2 id="titulo-feed-general">Todas las noticias</h2>
+                <div id="lista-noticias" class="lista-noticias" aria-live="polite">
+                    <p class="estado-noticias">Las noticias de tus feeds aparecerán aquí.</p>
+                </div>
+            </section>
         </main>
         
         <footer>
-            <div class = "contenedor-footer"> <!-- div mayor que engloba todo el footer-->
-                <div class = "logo-footer">Explora más feeds</div> <!-- div con el logo de la página-->
+            <div class = "contenedor-footer"> 
+                <div class = "logo-footer">Explora más feeds</div> 
 
-                <div class = "columna-footer"> <!--primera columna-->
+                <div class = "columna-footer"> 
                     <h4>Ciencias Exactas e Ingenierías</h4>
-                    <ul> <!--lista no ordenada de la primera columna con sus elementos-->
+                    <ul> 
                         <li><a href="">Matemáticas y Tecnología</a></li>
                         <li><a href="">Ingenierías y Desarrollo</a></li>
                         <li><a href="">Ingeniería Química y Procesos</a></li>
@@ -127,7 +75,7 @@
                     </ul>
                 </div>
 
-                <div class = "columna-footer"> <!--segunda columna-->
+                <div class = "columna-footer"> 
                     <h4>Arquitectura, Hábitat, Arte y Diseño</h4>
                     <ul>
                         <li><a href="">Arquitectura</a></li>
@@ -136,7 +84,7 @@
                     </ul>
                 </div>
 
-                <div class = "columna-footer"> <!--tercera columna-->
+                <div class = "columna-footer"> 
                     <h4>Ciencias de la Salud</h4>
                     <ul>
                         <li><a href="">Medicina y Salud</a></li>
@@ -145,13 +93,80 @@
                         <li><a href="">Investigación Científica</a></li>
                     </ul>
                 </div>
-                <!--los elementos de las listas son placeholders y pueden ser cambiados a futuro-->
-                <!--se le aplicará flexbox para desplegarlos de forma horizontal en la página-->
+
             </div>
 
 
         </footer>
-        <script src="JS/index.js"></script>
-        <script type="module" src="JS/rss_reader.js"></script>
+        <dialog id="panel-perfil" aria-labelledby="titulo-perfil">
+            <section class="panel-perfil-contenido">
+                <header class="encabezado-perfil">
+                    <div>
+                        <p class="etiqueta-noticia">Tu cuenta</p>
+                        <h2 id="titulo-perfil">Mi perfil</h2>
+                    </div>
+                    <button type="button" id="cerrar-panel-perfil" class="boton-cerrar-panel" aria-label="Cerrar perfil">×</button>
+                </header>
+
+                <div class="resumen-perfil">
+                    <div class="marco-foto-perfil">
+                        <img id="foto-perfil" alt="Foto de perfil" hidden>
+                        <span id="inicial-perfil" aria-hidden="true">U</span>
+                    </div>
+                    <div>
+                        <p id="perfil-nombre-visible" class="nombre-perfil">Cargando perfil...</p>
+                        <p id="perfil-correo" class="dato-perfil"></p>
+                        <p id="perfil-campus" class="dato-perfil"></p>
+                    </div>
+                </div>
+
+                <form id="form-nickname" class="form-perfil">
+                    <label for="perfil-nickname">Nombre de usuario</label>
+                    <div class="fila-perfil">
+                        <input type="text" id="perfil-nickname" name="nickname" minlength="3" maxlength="30" autocomplete="nickname" required>
+                        <button type="submit">Guardar nombre</button>
+                    </div>
+                </form>
+
+                <form id="form-intereses" class="form-perfil">
+                    <fieldset>
+                        <legend>Mis intereses</legend>
+                        <p class="ayuda-perfil">Selecciona los temas que quieres seguir en tus noticias.</p>
+                        <div id="opciones-perfil-intereses" class="opciones-perfil-intereses"></div>
+                    </fieldset>
+                    <button type="submit">Guardar intereses</button>
+                </form>
+
+                <section class="acciones-perfil" aria-labelledby="titulo-archivos-perfil">
+                    <h3 id="titulo-archivos-perfil">Foto y respaldo</h3>
+                    <label for="archivo-avatar">Subir foto (JPG, PNG o WebP; máximo 2 MB)</label>
+                    <input type="file" id="archivo-avatar" accept="image/jpeg,image/png,image/webp">
+                    <div class="fila-perfil acciones-archivos">
+                        <button type="button" id="descargar-avatar">Descargar foto</button>
+                        <button type="button" id="exportar-feeds">Descargar respaldo de feeds</button>
+                    </div>
+                </section>
+
+                <p id="estado-perfil" class="estado-perfil" role="status" aria-live="polite"></p>
+                <footer class="pie-perfil">
+                    <button type="button" id="cerrar-sesion-perfil" class="boton-secundario">Cerrar sesión</button>
+                </footer>
+            </section>
+        </dialog>
+        <section id="vista-impresion" aria-hidden="true">
+            <p id="impresion-categoria"></p>
+            <h1 id="impresion-titulo"></h1>
+            <p id="impresion-fecha"></p>
+            <hr>
+            <p id="impresion-cuerpo"></p>
+            <p id="impresion-fuente"><a id="impresion-enlace"></a></p>
+            <hr>
+            <footer>TuFeedUADY.com</footer>
+        </section>
+        <script src="js/sesion.js"></script>
+        <script src="js/carousel.js"></script>
+        <script type="module" src="js/rss_reader.js"></script>
+        <script type="module" src="js/profile.js"></script>
+        <script src="js/tema.js"></script>
     </body>
 </html>

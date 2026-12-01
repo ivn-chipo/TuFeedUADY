@@ -1,6 +1,6 @@
-// src/JS/storage.js
+// src/js/storage.js
 const CLAVES_STORAGE = {
-    tema: "tufeeduady_tema",
+    tema: "tufeeduady-tema",
     campus: "tufeeduady_campus",
     intereses: "tufeeduady_intereses",
     usuario: "tufeeduady_usuario"
@@ -84,7 +84,11 @@ export function obtenerPreferenciasLocales() {
 
 export function aplicarTema(tema) {
     const modoOscuro = tema === "oscuro";
-    document.body.classList.toggle("modo-oscuro", modoOscuro);
-    document.documentElement.setAttribute("data-tema", modoOscuro ? "oscuro" : "claro");
+    document.documentElement.dataset.theme = modoOscuro ? "dark" : "light";
+    document.querySelectorAll("[data-theme-toggle]").forEach((boton) => {
+        boton.textContent = modoOscuro ? "Modo claro" : "Modo oscuro";
+        boton.setAttribute("aria-label", `Cambiar a modo ${modoOscuro ? "claro" : "oscuro"}`);
+        boton.setAttribute("aria-pressed", String(modoOscuro));
+    });
     localStorage.setItem(CLAVES_STORAGE.tema, modoOscuro ? "oscuro" : "claro");
 }

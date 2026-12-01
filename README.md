@@ -27,13 +27,13 @@ Esta versión corresponde a una primera etapa de desarrollo (prototipo visual). 
 
 ## Integrantes del equipo:
 - Ivan Alejandro Chi Polanco
-<img width="231" height="216" alt="Ivan Chi" src="/assets/IVAN.png"/>
+<img width="231" height="216" alt="Ivan Chi" src="assets/team/ivan.png"/>
 
 - Omar Sebastian Chim Canche
-<img width="231" height="216" alt="Omar Chim" src="/assets/OMAR.png" />
+<img width="231" height="216" alt="Omar Chim" src="assets/team/omar.png" />
 
 - Gabriel Bolaños Marín
-<img width="231" height="216" alt="Bolaños" src="/assets/GABRIEL.png" />
+<img width="231" height="216" alt="Bolaños" src="assets/team/gabriel.png" />
 
 - Braulio Tello Mancilla
-<img width="231" height="216" alt="Tello" src="/assets/TELLO.png" />
+<img width="231" height="216" alt="Tello" src="assets/team/tello.png" />

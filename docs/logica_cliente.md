@@ -8,7 +8,7 @@
   - $N$: colección de noticias normalizadas $\{(categoria, titulo, descripcion, enlace, fecha)\}$.
 - **Flujo de entrada y redirección:**
   $$\text{Carga(index.html)} \rightarrow \text{CheckSesionPHP} \cup \text{CheckLocalPrefs}$$
-  $$\text{Si } \neg\text{SesionActiva} \land \neg\text{PrefsConfiguradas} \implies \text{Redirigir}(\text{preferences.html})$$
+  $$\text{Si } \neg\text{SesionActiva} \land \neg\text{PrefsConfiguradas} \implies \text{Redirigir}(\text{registro.html})$$
 - **Flujo de preferencias y persistencia:**
   $$\text{Submit(formRegistro)} \rightarrow \text{Validar}(nickname, campus, intereses \neq \emptyset, correo) \rightarrow \text{Guardar}(\text{localStorage}, \text{Cookies}) \rightarrow \text{Sync}(\text{auth.php}, \text{crud\_preferencias.php})$$
 - **Flujo de feeds y filtrado en tiempo real:**
@@ -76,4 +76,4 @@
 
 - **Límite de ítems por feed:** máx. $15$ artículos parseados por petición en `fetch_rss.php` y hasta $8$ tarjetas/artículos visibles en la vista principal para mantener fluidez ($60\text{ fps}$ en el carrusel con `requestAnimationFrame`).
 - **Timeout de red en proxy RSS:** $8\text{ s}$ por solicitud remota (`stream_context_create`).
-- **Calidad y validación:** $0$ errores en consola del navegador; redirección automática a `preferences.html` cuando no existe sesión ni preferencias configuradas; documentación subida en `docs/logica_cliente.md` antes de abrir el Pull Request.
+- **Calidad y validación:** $0$ errores en consola del navegador; redirección automática a `registro.html` cuando no existe sesión ni preferencias configuradas; documentación subida en `docs/logica_cliente.md` antes de abrir el Pull Request.
