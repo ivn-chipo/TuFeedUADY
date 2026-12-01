@@ -10,13 +10,14 @@ El botón **Mi perfil** de la navegación abre el elemento `<dialog id="panel-pe
 
 - Actualizar el nickname, respetando la validación de 3 a 30 caracteres alfanuméricos, punto, guion o guion bajo.
 - Agregar o quitar intereses del campus del usuario. Los cambios se sincronizan con `crud_preferencias.php`; solo se quitan feeds que correspondan a esos intereses del catálogo, sin borrar feeds RSS personalizados.
-- Subir una imagen JPG, PNG o WebP (hasta 2 MB) y descargar la foto actual.
+- Subir una imagen JPG, PNG o WebP (hasta 2 MB).
 - Descargar un respaldo JSON de los feeds guardados.
+- Restaurar el respaldo seleccionando o arrastrando el archivo JSON descargado. La restauración reemplaza todos los feeds actuales tras confirmación y valida los datos en una transacción.
 - Cerrar sesión usando la misma acción disponible en la navegación.
 
 Las operaciones usan la sesión existente del servidor. Los errores y confirmaciones se muestran en el panel. El nickname se actualiza mediante `POST includes/auth.php?accion=actualizar_perfil`; el endpoint valida el formato y maneja el conflicto por nickname duplicado. El nombre de usuario actualizado se devuelve en los datos de sesión.
 
-Los endpoints existentes `includes/upload_avatar.php` y `includes/crud_preferencias.php` se reutilizan para foto, respaldo e intereses. El respaldo implementado es una descarga de feeds en JSON; no se añadió importación/restauración.
+Los endpoints existentes `includes/upload_avatar.php` y `includes/crud_preferencias.php` se reutilizan para foto, respaldo e intereses. La importación se procesa mediante `POST includes/crud_preferencias.php?accion=importar_respaldo`, que reemplaza todos los feeds del usuario de forma transaccional.
 
 ## Contenedores y flujo RSS
 
@@ -33,7 +34,7 @@ Las tarjetas se construyen mediante APIs DOM y asignación de texto, sin inserta
 ## Archivos involucrados
 
 - `src/index.html`: botón de perfil, diálogo y contenedores de noticias.
-- `src/js/profile.js`: carga y edición del perfil, intereses, avatar y descarga del respaldo.
+- `src/js/profile.js`: carga y edición del perfil, intereses, avatar y respaldo de feeds.
 - `src/js/rss_reader.js`: consulta, filtro y renderizado de artículos RSS.
 - `src/js/carousel.js`: conserva el carrusel y recibe tarjetas creadas a partir de las noticias.
 - `src/css/home.css`: estilos responsivos del panel y las áreas de noticias, siguiendo las variables y componentes existentes.
@@ -43,4 +44,3 @@ Las tarjetas se construyen mediante APIs DOM y asignación de texto, sin inserta
 ## Pendiente
 
 - Reglas `@media print` para ocultar navegación, controles y pie de página, y presentar las noticias en blanco y negro con URLs visibles.
-- No se añadió carga de un archivo JSON de respaldo; el panel permite descargar el respaldo, de acuerdo con el endpoint existente.

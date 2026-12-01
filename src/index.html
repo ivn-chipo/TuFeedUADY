@@ -141,8 +141,12 @@
                     <h3 id="titulo-archivos-perfil">Foto y respaldo</h3>
                     <label for="archivo-avatar">Subir foto (JPG, PNG o WebP; máximo 2 MB)</label>
                     <input type="file" id="archivo-avatar" accept="image/jpeg,image/png,image/webp">
+                    <label id="zona-importar-respaldo" class="zona-respaldo" for="archivo-respaldo">
+                        <span>Suelta aquí el respaldo de feeds</span>
+                        <span class="ayuda-respaldo">o haz clic para seleccionar un archivo JSON</span>
+                        <input type="file" id="archivo-respaldo" accept=".json,application/json">
+                    </label>
                     <div class="fila-perfil acciones-archivos">
-                        <button type="button" id="descargar-avatar">Descargar foto</button>
                         <button type="button" id="exportar-feeds">Descargar respaldo de feeds</button>
                     </div>
                 </section>
