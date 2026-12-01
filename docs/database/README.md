@@ -77,6 +77,7 @@ Todas las respuestas son JSON con la forma `{"ok": true, "mensaje": "...", "dato
 | `auth.php?accion=sesion` | `GET` | Devuelve el usuario con sesión activa. |
 | `crud_preferencias.php` | `GET` `?q=palabra` opcional, `?id=` opcional | Consulta y busca los feeds del usuario. |
 | `crud_preferencias.php` | `POST` tema, url_rss | Alta de un feed. |
+| `crud_preferencias.php?accion=importar_respaldo` | `POST` JSON `{ "feeds": [{ "tema": "...", "url_rss": "..." }] }` | Reemplaza transaccionalmente los feeds del usuario por los del respaldo. |
 | `crud_preferencias.php` | `PUT` id, tema, url_rss | Cambio de un feed. |
 | `crud_preferencias.php` | `DELETE` id | Baja de un feed. |
 | `upload_avatar.php` | `POST` (multipart) campo `avatar` | Sube la foto de perfil (JPG, PNG o WebP, máx. 2 MB). |

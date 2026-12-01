@@ -4,6 +4,7 @@
 //   GET    crud_preferencias.php?q=texto   búsqueda por palabra clave
 //   GET    crud_preferencias.php?id=5      un feed
 //   POST   tema, url_rss                   alta
+//   POST   ?accion=importar_respaldo        reemplaza los feeds desde un respaldo
 //   PUT    id, tema, url_rss               cambio
 //   DELETE id (en la URL o en el cuerpo)   baja
 
@@ -20,6 +21,10 @@ switch ($metodo) {
         consultar($pdo, $usuarioId);
         break;
     case 'POST':
+        $accion = is_string($_GET['accion'] ?? null) ? $_GET['accion'] : '';
+        if ($accion === 'importar_respaldo') {
+            importarRespaldo($pdo, $usuarioId, leerEntrada());
+        }
         crear($pdo, $usuarioId, leerEntrada());
         break;
     case 'PUT':
@@ -68,6 +73,50 @@ function crear(PDO $pdo, int $usuarioId, array $datos): never
 
     $feed = buscarFeed($pdo, $usuarioId, (int) $pdo->lastInsertId());
     responderOk(limpiar($feed), 'Feed agregado', 201);
+}
+
+function importarRespaldo(PDO $pdo, int $usuarioId, array $datos): never
+{
+    $feeds = $datos['feeds'] ?? null;
+    if (!is_array($feeds)) {
+        responderError('El respaldo debe incluir una lista de feeds', 422);
+    }
+
+    $feedsValidados = [];
+    $indiceEsperado = 0;
+    foreach ($feeds as $indice => $feed) {
+        if ($indice !== $indiceEsperado || !is_array($feed)) {
+            responderError('La lista de feeds del respaldo no es válida', 422);
+        }
+        [$tema, $url] = validarFeed($feed);
+        $feedsValidados[] = [$tema, $url];
+        $indiceEsperado++;
+    }
+
+    try {
+        $pdo->beginTransaction();
+        $eliminar = $pdo->prepare('DELETE FROM preferencias_feeds WHERE usuario_id = :usuario');
+        $eliminar->execute([':usuario' => $usuarioId]);
+
+        $insertar = $pdo->prepare('INSERT INTO preferencias_feeds (usuario_id, tema, url_rss) VALUES (:usuario, :tema, :url)');
+        foreach ($feedsValidados as [$tema, $url]) {
+            $insertar->execute([':usuario' => $usuarioId, ':tema' => $tema, ':url' => $url]);
+        }
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        if ($e instanceof PDOException && ($e->errorInfo[1] ?? null) === 1062) {
+            responderError('El respaldo contiene URLs de feeds repetidas', 409);
+        }
+        throw $e;
+    }
+
+    $stmt = $pdo->prepare('SELECT id, tema, url_rss, creado_en FROM preferencias_feeds WHERE usuario_id = :usuario ORDER BY tema, creado_en');
+    $stmt->execute([':usuario' => $usuarioId]);
+    $feedsActualizados = $stmt->fetchAll();
+    responderOk(limpiar($feedsActualizados), 'Respaldo de feeds restaurado');
 }
 
 function actualizar(PDO $pdo, int $usuarioId, array $datos): never

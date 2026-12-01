@@ -129,6 +129,15 @@ function inferirIntereses(feeds) {
     );
 }
 
+function inferirInteresesDelRespaldo(feeds) {
+    const urlsPorTema = new Map(listaCatalogoUnica().map((item) => [item.valor, item.rss]));
+    return new Set(
+        feeds
+            .filter((feed) => urlsPorTema.get(feed.tema) === feed.url_rss)
+            .map((feed) => feed.tema)
+    );
+}
+
 async function cargarPerfil() {
     const [sesion, feeds] = await Promise.all([
         solicitarJson("includes/auth.php?accion=sesion"),
@@ -287,14 +296,77 @@ document.getElementById("archivo-avatar").addEventListener("change", async (even
     }
 });
 
-document.getElementById("descargar-avatar").addEventListener("click", async () => {
+const zonaRespaldo = document.getElementById("zona-importar-respaldo");
+const campoRespaldo = document.getElementById("archivo-respaldo");
+
+async function importarRespaldo(archivo) {
+    if (!archivo) return;
     mostrarEstado("");
+    if (!archivo.name.toLowerCase().endsWith(".json")) {
+        mostrarEstado("Selecciona el archivo JSON descargado como respaldo de feeds.", "error");
+        return;
+    }
+    campoRespaldo.disabled = true;
     try {
-        await descargarArchivo(`${endpointArchivos}?accion=descargar_avatar`, "foto-perfil");
-        mostrarEstado("Descarga de la foto iniciada.", "exito");
+        let respaldo;
+        try {
+            respaldo = JSON.parse(await archivo.text());
+        } catch {
+            throw new Error("El archivo no contiene un JSON válido.");
+        }
+        if (!respaldo || typeof respaldo !== "object" || !Array.isArray(respaldo.feeds)) {
+            throw new Error("El archivo no tiene el formato de un respaldo de feeds.");
+        }
+        if (!respaldo.feeds.every((feed) =>
+            feed && typeof feed.tema === "string" && typeof feed.url_rss === "string"
+        )) {
+            throw new Error("El respaldo contiene feeds con datos incompletos.");
+        }
+
+        const feedsActualesServidor = await cargarFeeds();
+        const cantidadActual = feedsActualesServidor.length;
+        const confirmacion = `El respaldo contiene ${respaldo.feeds.length} feed(s). ` +
+            `Se reemplazarán tus ${cantidadActual} feed(s) actuales. ¿Continuar?`;
+        if (!window.confirm(confirmacion)) return;
+
+        const resultado = await solicitarJson(`${endpointFeeds}?accion=importar_respaldo`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ feeds: respaldo.feeds })
+        });
+        feedsActuales = resultado.datos;
+        interesesActuales = inferirInteresesDelRespaldo(feedsActuales);
+        if (usuarioActual) {
+            actualizarDatosLocales(usuarioActual, Array.from(interesesActuales));
+        }
+        renderizarIntereses(interesesActuales);
+        mostrarEstado(`Respaldo restaurado: ${feedsActuales.length} feed(s) actualizados.`, "exito");
     } catch (error) {
         mostrarEstado(error.message, "error");
+    } finally {
+        campoRespaldo.disabled = false;
+        campoRespaldo.value = "";
     }
+}
+
+campoRespaldo.addEventListener("change", () => importarRespaldo(campoRespaldo.files[0]));
+
+["dragenter", "dragover"].forEach((evento) => {
+    zonaRespaldo.addEventListener(evento, (e) => {
+        e.preventDefault();
+        zonaRespaldo.classList.add("is-dragover");
+    });
+});
+
+["dragleave", "drop"].forEach((evento) => {
+    zonaRespaldo.addEventListener(evento, (e) => {
+        e.preventDefault();
+        zonaRespaldo.classList.remove("is-dragover");
+    });
+});
+
+zonaRespaldo.addEventListener("drop", (evento) => {
+    importarRespaldo(evento.dataTransfer.files[0]);
 });
 
 document.getElementById("exportar-feeds").addEventListener("click", async () => {
