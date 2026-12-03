@@ -1,39 +1,60 @@
 # TuFeedUADY
-<p>
-Prototipo de aplicación web (primera entrega) diseñado para presentar y organizar noticias y feeds relacionados con distintas áreas de conocimiento de la Universidad Autónoma de Yucatán.
-</p>
 
-## Propósito y funcionalidades planeadas 
-El propósito principal de nuestro proyecto es organizar y mostrar información universitaria por categorías, contemplando funciones como:
+**TuFeedUADY** es un HUB universitario de noticias personalizado para la comunidad de la Universidad Autónoma de Yucatán (UADY). Reúne en una sola página las noticias de los temas que le interesan a cada estudiante, según su campus y sus intereses, a partir de feeds RSS.
 
-- Consultar noticias recientes.
-- Visualizar noticias destacadas en un carrusel.
-- Buscar contenido por palabras clave.
-- Acceder a opciones relacionadas con su perfil.
-- Explorar diferentes categorías de noticias.
-- Cambiar, en futuras versiones, entre modo claro y modo oscuro
+## ¿Qué problema resuelve?
 
-### Estado del proyecto
-Esta versión corresponde a una primera etapa de desarrollo (prototipo visual). Utiliza noticias ficticias para probar la distribución y el diseño de la interfaz. **Actualmente no cuenta con base de datos ni servidor *backend***, por lo que funciones como la búsqueda, el perfil, los feeds guardados y los enlaces aún no realizan acciones reales.
+La información relevante para un estudiante está repartida en muchos sitios: portales de divulgación científica, revistas especializadas, medios de cultura o de salud. Revisarlos uno por uno lleva tiempo, y la mayoría del contenido no tiene que ver con su carrera.
 
-## Implementación en esta primera entrega 
-- Estructura de página principal con encabezado, barra de navegación, noticias recientes, carrusel de noticias destacadas y pie de página.
-- Animación de carrusel sobre desplazamiento infinito y un efecto visual que permite pausar el carrusel cuando el usuario pasa el cursor sobre él.
+TuFeedUADY junta esas fuentes en un solo lugar. Al registrarse, el estudiante elige su campus y sus intereses, y el sistema le muestra las noticias más recientes de esas fuentes, ya filtradas y ordenadas.
 
-## Tecnologías utilizadas
-- HTML: Utilizado para la realización del encabezado, barra de navegación, noticias recientes, carrusel de noticias destacadas y pie de página.
-- CSS: Utilizado para distribuir elementos horizontal y verticalmente, crear márgenes y espacios entre secciones, cambiar el tamaño de las tarjetas cuando el cursor pasa sobre ellas, aplicar animaciones, etc.
-- JavaScript: Utilizado para controlar el carrusel de noticias, iniciar el carrusel, mover las tarjetas automáticamente, detectar cuando el cursor está sobre el carrusel, pausar el carrusel al pasar el mouse sobre él, reiniciar automáticamente la posición del carrusel para crear el efecto infinito.
+## ¿Qué puede hacer el usuario?
 
-## Integrantes del equipo:
-- Ivan Alejandro Chi Polanco
-<img width="231" height="216" alt="Ivan Chi" src="assets/team/ivan.png"/>
+- **Crear una cuenta** con nickname, correo, contraseña, campus e intereses.
+- **Ver sus noticias** en la página principal: una noticia destacada, un carrusel de recientes y el listado completo.
+- **Buscar y filtrar** las noticias por palabra clave o por feed, en tiempo real mientras escribe.
+- **Administrar sus feeds**: agregar cualquier URL RSS propia, editarla, buscarla o eliminarla.
+- **Personalizar su perfil**: cambiar su nickname, sus intereses y su foto.
+- **Respaldar sus feeds**: descargarlos en un archivo JSON y restaurarlos después.
+- **Imprimir una noticia** en un formato limpio, en blanco y negro y con la URL de la fuente.
+- **Cambiar entre modo claro y oscuro**; la preferencia se recuerda en cada visita.
 
-- Omar Sebastian Chim Canche
-<img width="231" height="216" alt="Omar Chim" src="assets/team/omar.png" />
+## ¿Cómo funciona?
 
-- Gabriel Bolaños Marín
-<img width="231" height="216" alt="Bolaños" src="assets/team/gabriel.png" />
+TuFeedUADY es una aplicación web cliente-servidor:
 
-- Braulio Tello Mancilla
-<img width="231" height="216" alt="Tello" src="assets/team/tello.png" />
+1. **El navegador** muestra las páginas (HTML5 y CSS3) y, con JavaScript, pide los datos al servidor por AJAX sin recargar la página. Las preferencias visuales se guardan en el propio navegador.
+2. **El servidor PHP** valida a cada usuario, guarda y consulta sus feeds en la base de datos y responde siempre en formato JSON. Como el navegador no puede leer directamente feeds de otros sitios, el servidor los descarga, los limpia y los convierte a JSON.
+3. **La base de datos MySQL** guarda las cuentas, el campus de cada usuario, sus feeds y una bitácora de auditoría que se llena sola mediante disparadores.
+
+La seguridad se cuidó en cada capa: contraseñas encriptadas, consultas preparadas contra inyección SQL, escape de textos contra XSS y validación del contenido real de los archivos subidos.
+
+## Tecnologías
+
+**HTML5** · **CSS3** · **JavaScript** (ES Modules, sin librerías) · **PHP 8.1+** · **MySQL** · **XAMPP** · **Git/GitHub**
+
+## Inicio rápido
+
+1. Copia el proyecto en la carpeta `htdocs` de XAMPP e inicia **Apache** y **MySQL**.
+2. Importa `docs/database/schema.sql` desde phpMyAdmin.
+3. Abre `http://localhost/TuFeedUADY/` y regístrate.
+
+Los pasos completos, la configuración de credenciales y la solución de problemas están en la [guía de instalación](docs/instalacion.md).
+
+## Documentación
+
+Toda la documentación técnica está en la carpeta [`docs/`](docs/README.md):
+
+- [Guía de instalación y despliegue local](docs/instalacion.md)
+- [Base de datos](docs/database/README.md): modelo entidad-relación, vista, procedimientos almacenados y disparadores
+- [Lógica del cliente](docs/logica_cliente.md): almacenamiento, validación y consumo de feeds RSS
+- [API del servidor](docs/api-endpoints.md): endpoints PHP y medidas de seguridad
+
+## Integrantes del equipo
+
+| | Integrante |
+|:---:|---|
+| <img width="120" alt="Ivan Chi" src="assets/team/ivan.png"> | **Ivan Alejandro Chi Polanco** |
+| <img width="120" alt="Omar Chim" src="assets/team/omar.png"> | **Omar Sebastian Chim Canche** |
+| <img width="120" alt="Gabriel Bolaños" src="assets/team/gabriel.png"> | **Gabriel Bolaños Marín** |
+| <img width="120" alt="Braulio Tello" src="assets/team/tello.png"> | **Braulio Tello Mancilla** |
